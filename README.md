@@ -70,4 +70,4 @@ GitHub often skips scheduled runs on busy Saturday afternoons, so Supabase does 
 - [`supabase/functions/update-results/index.ts`](supabase/functions/update-results/index.ts) fetches every league, including the BBC ones, and saves the scores. The **Refresh scores** button calls it, and so does the app every 2 minutes while it's open during the games.
 - [`supabase/schedule.sql`](supabase/schedule.sql) runs it every 5 minutes on Saturdays from 3pm to 6pm UK time, even when nobody has the app open.
 
-Setup: in Supabase, go to **Edge Functions → Deploy a new function → Via Editor**. Name the function `update-results`, paste in the file, and deploy. Then in its **Details**, turn **off** "Verify JWT". Finally, run `supabase/schedule.sql` in the SQL Editor.
+Setup (the function file is self-contained; if you change js/leagues.js, js/espn.js or js/bbc.js, run `node scripts/build-edge-function.mjs` and redeploy it): in Supabase, go to **Edge Functions → Deploy a new function → Via Editor**. Name the function `update-results`, paste in the file, and deploy. Then in its **Details**, turn **off** "Verify JWT". Finally, run `supabase/schedule.sql` in the SQL Editor.
