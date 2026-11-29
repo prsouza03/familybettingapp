@@ -510,6 +510,8 @@ async function syncDay(day, { quiet = false } = {}) {
   try {
     const r = await serverRefresh(day);
     liveOverlay.clear(); // the saved scores are now the newest
+    // If the server couldn't reach ESPN, fetch those leagues from this device as well.
+    if (r?.errors?.some((e) => !e.startsWith('bbc'))) { try { await pullLive(day, !!state.me?.is_admin); } catch { /* ignore */ } }
     toast(r?.skipped ? 'Scores were updated less than a minute ago.' : `Updated ${plural(r?.saved ?? 0, 'match', 'es')}.`);
   } catch {
     // Server update not set up yet: fall back to what this device can fetch (all but the BBC leagues).

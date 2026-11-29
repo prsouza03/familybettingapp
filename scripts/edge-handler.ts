@@ -26,13 +26,16 @@ Deno.serve(async (req) => {
   const last = (await recent.json())?.[0]?.ran_at;
   if (last && Date.now() - Date.parse(last) < 45_000) return reply({ skipped: true, last });
 
-  const espn = await fetchSaturday(day);
+  // Some sites refuse requests without a browser-like User-Agent.
+  const ua = { 'User-Agent': 'Mozilla/5.0 (compatible; FamilyPicks/1.0)', Accept: 'application/json,text/html' };
+  const get = (u: string) => fetch(u, { headers: ua });
+  const espn = await fetchSaturday(day, get);
   const failed = new Set(espn.errors.map((e) => String(e).split(':')[0]));
   const leagues = espnLeagues().map((l: { code: string }) => l.code).filter((c: string) => !failed.has(c));
   const fixtures = [...espn.fixtures];
   const errors: string[] = espn.errors.map(String);
   try {
-    fixtures.push(...await fetchBbcSaturday(day));
+    fixtures.push(...await fetchBbcSaturday(day, get));
     leagues.push(...LEAGUES.filter((l: { source?: string }) => l.source === 'bbc').map((l: { code: string }) => l.code));
   } catch (e) {
     errors.push(`bbc: ${(e as Error).message}`);
